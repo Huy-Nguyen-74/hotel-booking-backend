@@ -137,7 +137,7 @@ The PostgreSQL server contains two separate logical databases:
 - `hotel_booking` — local development data
 - `hotel_booking_test` — isolated automated-test data
 
-The schema is created and updated through migrations in `migrations/`.
+The schema is created and updated through migrations in `database/migrations/`.
 
 Main tables:
 
@@ -273,9 +273,9 @@ The project has **242 Jest and Supertest integration tests**.
 
 Before each test run:
 
-1. `resetTestDb.ts` connects through `TEST_DATABASE_URL`.
+1. `src/db.code/resetTestDb.ts` connects through `TEST_DATABASE_URL`.
 2. Test tables are recreated from migrations.
-3. `seed.sql` loads predictable test records.
+3. `database/seeds/seed_expanded.sql` loads predictable test records.
 4. PostgreSQL sequences are synchronized.
 5. Jest executes the integration suite.
 
@@ -354,14 +354,22 @@ hotel-booking-backend/
 │   ├── repositories/
 │   ├── routes/
 │   ├── middleware/
-│   ├── database/
+│   ├── db.code/
+│   │   ├── db.ts
+│   │   ├── resetTestDb.ts
+│   │   └── testConnection.ts
 │   ├── errors/
 │   ├── helpers/
 │   ├── app.ts
 │   └── server.ts
 ├── DTO/
 ├── __tests__/
-├── migrations/
+├── database/
+│   ├── migrations/
+│   └── seeds/
+│       ├── seed.sql
+│       ├── seed_expanded.sql
+│       └── hotel_demo_japan_additive.sql
 ├── docker/
 │   └── init-test-db.sql
 ├── docs/
@@ -373,7 +381,6 @@ hotel-booking-backend/
 ├── .dockerignore
 ├── .env.example
 ├── .env.docker.example
-├── seed.sql
 ├── package.json
 └── README.md
 ```

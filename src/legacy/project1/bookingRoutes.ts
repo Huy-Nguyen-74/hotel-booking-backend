@@ -1,5 +1,5 @@
 import express from "express";
-import pool from "../../database/db";
+import pool from "../../db.code/db";
 import { AppError } from "../../errors/AppError";
 import { validateCreateBooking } from "../../middleware/validation";
 

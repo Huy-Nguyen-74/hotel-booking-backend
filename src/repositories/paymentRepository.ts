@@ -1,5 +1,5 @@
 import { CreatePaymentInput, PaymentRow } from "../types/payment";
-import pool from "../database/db";
+import pool from "../db.code/db";
 
 export async function createPayment(input: CreatePaymentInput): Promise<PaymentRow> {
   const { bookingId, stripePaymentIntentId, amount, currency, status } = input;

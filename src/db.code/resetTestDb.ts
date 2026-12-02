@@ -12,7 +12,7 @@ if (!testDatabaseUrl) {
 }
 
 async function resetTestDb() { // Main function that wipes and rebuilds the test database
-  const seedPath = path.join(projectRoot, "seed_expanded.sql"); // Path to the SQL file containing fixture/test data
+  const seedPath = path.join(projectRoot, "database", "seeds", "seed_expanded.sql"); // Path to the SQL file containing fixture/test data
   const seedExpandedSql = fs.readFileSync(seedPath, "utf-8"); // Reads the seed file contents as a string
 
   const resetPool = new Pool({ connectionString: testDatabaseUrl }); // Opens a connection pool to the test database for schema reset
@@ -20,7 +20,7 @@ async function resetTestDb() { // Main function that wipes and rebuilds the test
   await resetPool.query("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;"); // Wipes all tables/objects and recreates an empty schema
   await resetPool.end(); // Closes this pool since the schema reset is done
 
-  execSync("npx node-pg-migrate -m migrations up", { // Runs all migration files to rebuild the schema from history
+  execSync("npx node-pg-migrate -m database/migrations up", { // Runs all migration files to rebuild the schema from history
     cwd: projectRoot, // Runs the command from the project root so relative paths resolve correctly
     stdio: "inherit", // Pipes the child process output directly to this terminal
     env: { // Overrides environment variables for the migration command

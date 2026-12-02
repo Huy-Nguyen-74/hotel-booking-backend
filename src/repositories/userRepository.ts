@@ -1,4 +1,4 @@
-import pool from "../database/db";
+import pool from "../db.code/db";
 import { SafeUser, UserRow, DbStoreUserData } from "../types/user";
 
 export async function findUserWithPasswordByEmail(email: string) {

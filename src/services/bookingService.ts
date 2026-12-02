@@ -11,7 +11,7 @@ import { findHotels } from "../repositories/hotelRepository";
 import { findRooms } from "../repositories/roomRepository";
 import { AppError } from "../errors/AppError";
 
-import pool from "../database/db";
+import pool from "../db.code/db";
 import { CreateBookingInput } from "../types/booking";
 
 export async function getBookings(filters: { 

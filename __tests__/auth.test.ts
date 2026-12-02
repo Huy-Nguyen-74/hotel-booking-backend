@@ -2,7 +2,7 @@
 import { createHash } from "crypto";
 import request from "supertest";
 import { app } from "../src/app";
-import pool from "../src/database/db";
+import pool from "../src/db.code/db";
 
 const createdUserIds: number[] = [];
 const createdPasswordResetTokens: string[] = [];

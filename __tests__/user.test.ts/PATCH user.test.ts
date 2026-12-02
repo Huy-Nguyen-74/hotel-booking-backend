@@ -11,7 +11,7 @@ Routes:
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "@jest/globals";
 import request from "supertest";
 import { app } from "../../src/app";
-import pool from "../../src/database/db";
+import pool from "../../src/db.code/db";
 import { authHeaders } from "../../src/helpers/authHelper";
 import { tempAdminLoginForTest, tempStaffLoginForTest } from "../../src/helpers/loginHelper";
 import { createAdminUserForTest, createStaffUserForTest } from "../../src/helpers/createUserHelper";

@@ -33,7 +33,7 @@ Further notes:
 
 */
 
-import pool from "../database/db";
+import pool from "../db.code/db";
 
 export async function findBookings(filters: { 
     bookingId?: number;

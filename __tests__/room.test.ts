@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "@jest/globals";
 import request from "supertest";
 import { app } from "../src/app";
-import pool from "../src/database/db";
+import pool from "../src/db.code/db";
 import { authHeaders } from "../src/helpers/authHelper";
 import { adminLoginForTest, staffLoginForTest } from "../src/helpers/loginHelper";
 
@@ -233,7 +233,7 @@ describe("GET /available-rooms", () => {
             // These are all real test data, so should work
             city: "Osaka",
             checkInDate: "2028-06-07",
-            checkOutDate: "2028-06-15",            
+            checkOutDate: "2028-06-15",      
             guestCount: 2
         });
         expect(response.status).toBe(200);
@@ -248,7 +248,7 @@ describe("GET /available-rooms", () => {
         const response = await request(app).get("/available-rooms").query({
             city: "cityNotExisting",
             checkInDate: "2028-06-07",
-            checkOutDate: "2028-06-15",            
+            checkOutDate: "2028-06-15",
             guestCount: 2
         });
         expect(response.status).toBe(200);
@@ -330,7 +330,7 @@ describe("GET /available-rooms", () => {
     it("should return 400 Bad Request if minPrice is greater than maxPrice", async () => {
         const response = await request(app)
             .get("/available-rooms")
-            .query({ 
+            .query({
                 city: "Osaka",
                 checkInDate: "2029-06-07",
                 checkOutDate: "2029-06-21",
@@ -353,7 +353,7 @@ describe("GET /available-rooms", () => {
         expect(response.status).toBe(400);
         expect(response.body).toEqual({ success: false, message: "city must be a non-empty string" })
     });
-        
+
     it("should return 400 Bad Request if checkInDate is after or equal to checkOutDate", async () => {
         const response = await request(app)
             .get("/available-rooms")

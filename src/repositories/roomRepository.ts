@@ -1,4 +1,4 @@
-import pool from "../database/db";
+import pool from "../db.code/db";
 import type { RoomSearchFilters } from "../types/room";
 
 /*
