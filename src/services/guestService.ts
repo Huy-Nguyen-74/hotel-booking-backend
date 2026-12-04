@@ -1,28 +1,28 @@
 // First, guest registration
 
-import bcrypt from "bcrypt";
-import { AppError } from "../errors/AppError";
-import { CreateUserInput } from "../types/user";
+import bcrypt from 'bcrypt';
+import { AppError } from '../errors/AppError';
+import { CreateUserInput } from '../types/user';
 import {
   createUser as repositoryCreateUser,
   findUsers as repositoryFindUsers,
   validateGuestUserExists as repositoryValidateGuestUserExists,
-} from "../repositories/userRepository";
-import { CreateBookingInput } from "../types/booking";
-import { createBooking as serviceCreateBooking } from "./bookingService";
-import { findRooms } from "../repositories/roomRepository";
+} from '../repositories/userRepository';
+import { CreateBookingInput } from '../types/booking';
+import { createBooking as serviceCreateBooking } from './bookingService';
+import { findRooms } from '../repositories/roomRepository';
 import {
   updateBooking as RepositoryUpdateBooking,
   cancelBooking,
   checkOverlappingBookings,
   guestViewAllBookingHistory as repositoryGuestViewAllBookingHistory,
-  guestViewOneSpecificBooking as repositoryGuestViewOneSpecificBooking
-} from "../repositories/bookingRepository";
+  guestViewOneSpecificBooking as repositoryGuestViewOneSpecificBooking,
+} from '../repositories/bookingRepository';
 
 export async function createGuest(userData: CreateUserInput) {
   const existingUser = await repositoryFindUsers({ email: userData.email });
   if (existingUser.length > 0) {
-    throw new AppError("Email already exists", 409);
+    throw new AppError('Email already exists', 409);
   }
 
   const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -31,7 +31,7 @@ export async function createGuest(userData: CreateUserInput) {
     lastName: userData.lastName,
     email: userData.email,
     passwordHash: hashedPassword,
-    role: "guest",
+    role: 'guest',
     isActive: true,
   });
 
@@ -66,50 +66,62 @@ export async function guestViewAllBookingHistory(guestUserId: number) {
 export async function guestViewOneSpecificBooking(guestUserId: number, bookingId: number) {
   const booking = await repositoryGuestViewOneSpecificBooking(guestUserId, bookingId);
   if (!booking) {
-    throw new AppError("Booking not found", 404);
+    throw new AppError('Booking not found', 404);
   }
   return booking;
 }
 
-export async function guestUpdateTheirOwnBooking(guestUserId: number, bookingId: number, updates: {
-  guestName?: string;
-  guestCount?: number;
-  checkInDate?: string;
-  checkOutDate?: string;
-}) {
+export async function guestUpdateTheirOwnBooking(
+  guestUserId: number,
+  bookingId: number,
+  updates: {
+    guestName?: string;
+    guestCount?: number;
+    checkInDate?: string;
+    checkOutDate?: string;
+  }
+) {
   // Implementation for updating a booking by a guest would go here
   // This would typically involve checking if the booking belongs to the guest and then allowing updates to certain fields.
-  
+
   const bookingCheck = await repositoryGuestViewOneSpecificBooking(guestUserId, bookingId);
   if (!bookingCheck) {
-    throw new AppError("Booking not found", 404);
+    throw new AppError('Booking not found', 404);
   }
 
-  const effectiveGuestName = updates.guestName !== undefined ? updates.guestName : bookingCheck.guest_name;
+  const effectiveGuestName =
+    updates.guestName !== undefined ? updates.guestName : bookingCheck.guest_name;
 
   const roomCheck = await findRooms({ roomId: bookingCheck.room_id });
   const room = roomCheck[0];
-  
-  const effectiveGuestCount = updates.guestCount !== undefined ? updates.guestCount : bookingCheck.guest_count;
+
+  const effectiveGuestCount =
+    updates.guestCount !== undefined ? updates.guestCount : bookingCheck.guest_count;
   if (effectiveGuestCount > roomCheck[0].capacity) {
-    throw new AppError("guestCount exceeds room capacity", 400);
+    throw new AppError('guestCount exceeds room capacity', 400);
   }
 
-  const effectiveCheckInDate = updates.checkInDate ? new Date(updates.checkInDate) : new Date(bookingCheck.check_in_date);
-  const effectiveCheckOutDate = updates.checkOutDate ? new Date(updates.checkOutDate) : new Date(bookingCheck.check_out_date);
+  const effectiveCheckInDate = updates.checkInDate
+    ? new Date(updates.checkInDate)
+    : new Date(bookingCheck.check_in_date);
+  const effectiveCheckOutDate = updates.checkOutDate
+    ? new Date(updates.checkOutDate)
+    : new Date(bookingCheck.check_out_date);
 
   if (effectiveCheckOutDate <= effectiveCheckInDate) {
-    throw new AppError("checkOutDate must be after checkInDate", 400);
+    throw new AppError('checkOutDate must be after checkInDate', 400);
   }
 
-  const effectiveNights = Math.ceil((effectiveCheckOutDate.getTime() - effectiveCheckInDate.getTime()) / (1000 * 60 * 60 * 24));
+  const effectiveNights = Math.ceil(
+    (effectiveCheckOutDate.getTime() - effectiveCheckInDate.getTime()) / (1000 * 60 * 60 * 24)
+  );
   if (effectiveNights <= 0) {
-    throw new AppError("Number of nights must be greater than 0", 400);
+    throw new AppError('Number of nights must be greater than 0', 400);
   }
 
   const effectiveTotalPrice = effectiveNights * room.price;
   if (effectiveTotalPrice <= 0) {
-    throw new AppError("Total price must be greater than 0", 400);
+    throw new AppError('Total price must be greater than 0', 400);
   }
 
   const overlappingBooking = await checkOverlappingBookings(
@@ -120,7 +132,7 @@ export async function guestUpdateTheirOwnBooking(guestUserId: number, bookingId:
   );
 
   if (overlappingBooking.length > 0) {
-    throw new AppError("Room is already booked for the selected dates", 409);
+    throw new AppError('Room is already booked for the selected dates', 409);
   }
 
   return await RepositoryUpdateBooking(bookingId, {
@@ -129,7 +141,7 @@ export async function guestUpdateTheirOwnBooking(guestUserId: number, bookingId:
     checkInDate: effectiveCheckInDate.toISOString().split('T')[0],
     checkOutDate: effectiveCheckOutDate.toISOString().split('T')[0],
     nights: effectiveNights,
-    totalPrice: effectiveTotalPrice
+    totalPrice: effectiveTotalPrice,
   });
 }
 
@@ -146,25 +158,22 @@ Guest cancelling their own booking is written below:
 export async function cancelOwnBooking(bookingId: number, guestUserId: number) {
   const booking = await repositoryGuestViewOneSpecificBooking(guestUserId, bookingId);
   if (!booking) {
-    throw new AppError("Booking not found", 404);
+    throw new AppError('Booking not found', 404);
   }
 
   if (booking.guest_user_id !== guestUserId) {
-    throw new AppError("You are not authorized to cancel this booking", 403);
+    throw new AppError('You are not authorized to cancel this booking', 403);
   }
 
-  if (booking.status === "cancelled") {
-    throw new AppError("Booking is already cancelled", 400);
+  if (booking.status === 'cancelled') {
+    throw new AppError('Booking is already cancelled', 400);
   }
 
   const today = new Date();
   if (today > new Date(booking.check_in_date)) {
-    throw new AppError("Cannot cancel a booking past its check-in date", 400);
+    throw new AppError('Cannot cancel a booking past its check-in date', 400);
   }
 
   const cancelledBooking = await cancelBooking(bookingId, guestUserId);
   return cancelledBooking;
 }
-
-
-

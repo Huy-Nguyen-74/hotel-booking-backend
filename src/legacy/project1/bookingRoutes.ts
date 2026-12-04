@@ -1,7 +1,7 @@
-import express from "express";
-import pool from "../../db.code/db";
-import { AppError } from "../../errors/AppError";
-import { validateCreateBooking } from "../../middleware/validation";
+import express from 'express';
+import pool from '../../db.code/db';
+import { AppError } from '../../errors/AppError';
+import { validateCreateBooking } from '../../middleware/validation';
 
 const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -21,27 +21,22 @@ interface UpdateBookingRequest {
   checkOutDate?: string;
 }
 
-router.get("/bookings", async (req, res) => {
-  const result = await pool.query(
-    "SELECT * FROM bookings"
-  );
+router.get('/bookings', async (req, res) => {
+  const result = await pool.query('SELECT * FROM bookings');
 
   res.json(result.rows);
 });
 
-router.get("/bookings/:id", async (req, res, next) => {
+router.get('/bookings/:id', async (req, res, next) => {
   try {
     const bookingId = Number(req.params.id);
 
-    const result = await pool.query(
-      "SELECT * FROM bookings WHERE id = $1",
-      [bookingId]
-    );
+    const result = await pool.query('SELECT * FROM bookings WHERE id = $1', [bookingId]);
 
     const booking = result.rows[0];
 
     if (!booking) {
-      throw new AppError("Booking not found", 404);
+      throw new AppError('Booking not found', 404);
     }
 
     res.json(booking);
@@ -50,31 +45,28 @@ router.get("/bookings/:id", async (req, res, next) => {
   }
 });
 
-router.post("/bookings", validateCreateBooking, async (req, res, next) => {  try {
+router.post('/bookings', validateCreateBooking, async (req, res, next) => {
+  try {
     const newBooking = req.body as NewBookingRequest;
 
-    const hotelCheck = await pool.query(
-      "SELECT * FROM hotels WHERE id = $1",
-      [newBooking.hotelId]
-    );
+    const hotelCheck = await pool.query('SELECT * FROM hotels WHERE id = $1', [newBooking.hotelId]);
 
     const hotel = hotelCheck.rows[0];
 
     if (!hotel) {
-      throw new AppError("Hotel not found", 404);
+      throw new AppError('Hotel not found', 404);
     }
 
-    const foundRoom = await pool.query(
-      "SELECT * FROM rooms WHERE id = $1 AND hotel_id = $2",
-      [newBooking.roomId, newBooking.hotelId]
-    );
+    const foundRoom = await pool.query('SELECT * FROM rooms WHERE id = $1 AND hotel_id = $2', [
+      newBooking.roomId,
+      newBooking.hotelId,
+    ]);
 
     const room = foundRoom.rows[0];
 
     if (!room) {
-      throw new AppError("Room not found in the specified hotel", 404);
+      throw new AppError('Room not found in the specified hotel', 404);
     }
-
 
     const price = room.price;
 
@@ -82,13 +74,13 @@ router.post("/bookings", validateCreateBooking, async (req, res, next) => {  try
     const checkOutDate = new Date(newBooking.checkOutDate);
 
     const nights = Math.ceil(
-    (checkOutDate.getTime() - checkInDate.getTime()) / MILLISECONDS_PER_DAY
+      (checkOutDate.getTime() - checkInDate.getTime()) / MILLISECONDS_PER_DAY
     );
 
     if (nights <= 0) {
-      throw new AppError("checkOutDate must be after checkInDate", 400);
+      throw new AppError('checkOutDate must be after checkInDate', 400);
     }
-    
+
     const overlappingBookingResult = await pool.query(
       `
       SELECT *
@@ -97,17 +89,13 @@ router.post("/bookings", validateCreateBooking, async (req, res, next) => {  try
         AND check_in_date < $2
         AND check_out_date > $3
       `,
-      [
-        Number(newBooking.roomId),
-        newBooking.checkOutDate,
-        newBooking.checkInDate
-      ]
+      [Number(newBooking.roomId), newBooking.checkOutDate, newBooking.checkInDate]
     );
 
     const overlappingBooking = overlappingBookingResult.rows[0];
 
     if (overlappingBooking) {
-      throw new AppError("Room is already booked for the selected dates", 400);
+      throw new AppError('Room is already booked for the selected dates', 400);
     }
 
     const finalBooking = {
@@ -117,7 +105,7 @@ router.post("/bookings", validateCreateBooking, async (req, res, next) => {  try
       checkInDate: newBooking.checkInDate,
       checkOutDate: newBooking.checkOutDate,
       nights: nights,
-      totalPrice: price * nights
+      totalPrice: price * nights,
     };
 
     const result = await pool.query(
@@ -141,24 +129,20 @@ router.post("/bookings", validateCreateBooking, async (req, res, next) => {  try
         finalBooking.checkInDate,
         finalBooking.checkOutDate,
         finalBooking.nights,
-        finalBooking.totalPrice
+        finalBooking.totalPrice,
       ]
     );
 
     res.status(201).json({
-      message: "Booking created successfully",
-      booking: result.rows[0]
+      message: 'Booking created successfully',
+      booking: result.rows[0],
     });
   } catch (error) {
     next(error);
   }
 });
 
-
-
-
-
-router.delete("/bookings/:id", async (req, res, next) => {
+router.delete('/bookings/:id', async (req, res, next) => {
   try {
     const bookingId = Number(req.params.id);
 
@@ -174,71 +158,55 @@ router.delete("/bookings/:id", async (req, res, next) => {
     const deletedBooking = result.rows[0];
 
     if (!deletedBooking) {
-      throw new AppError("Booking not found", 404);
+      throw new AppError('Booking not found', 404);
     }
 
     res.json({
-      message: "Booking deleted successfully",
-      booking: deletedBooking
+      message: 'Booking deleted successfully',
+      booking: deletedBooking,
     });
   } catch (error) {
     next(error);
   }
 });
 
-
-
-
-
-router.patch("/bookings/:id", async (req, res, next) => {
+router.patch('/bookings/:id', async (req, res, next) => {
   try {
     const bookingId = Number(req.params.id);
 
-    const {
-      guestName,
-      checkInDate,
-      checkOutDate,
-    } = req.body as UpdateBookingRequest;
+    const { guestName, checkInDate, checkOutDate } = req.body as UpdateBookingRequest;
 
-    const existingBookingResult = await pool.query(
-      "SELECT * FROM bookings WHERE id = $1",
-      [bookingId]
-    );
+    const existingBookingResult = await pool.query('SELECT * FROM bookings WHERE id = $1', [
+      bookingId,
+    ]);
 
     const existingBooking = existingBookingResult.rows[0];
 
     if (!existingBooking) {
-      throw new AppError("Booking not found", 404);
+      throw new AppError('Booking not found', 404);
     }
 
-  
     const finalGuestName = guestName ?? existingBooking.guest_name;
     const finalCheckInDate = checkInDate ?? existingBooking.check_in_date;
     const finalCheckOutDate = checkOutDate ?? existingBooking.check_out_date;
 
     const finalRoomId = existingBooking.room_id;
 
-    const roomCheck = await pool.query(
-      "SELECT * FROM rooms WHERE id = $1",
-      [finalRoomId]
-    );
+    const roomCheck = await pool.query('SELECT * FROM rooms WHERE id = $1', [finalRoomId]);
 
     const room = roomCheck.rows[0];
 
     if (!room) {
-      throw new AppError("Room not found", 404);
+      throw new AppError('Room not found', 404);
     }
-
 
     const checkIn = new Date(finalCheckInDate);
     const checkOut = new Date(finalCheckOutDate);
 
-    const nights = Math.ceil(
-    (checkOut.getTime() - checkIn.getTime()) / MILLISECONDS_PER_DAY
-  );
+    const nights = Math.ceil((checkOut.getTime() - checkIn.getTime()) / MILLISECONDS_PER_DAY);
 
     if (nights <= 0) {
-      throw new AppError("checkOutDate must be after checkInDate", 400);
+      throw new AppError('checkOutDate must be after checkInDate', 400);
     }
 
     const overlappingBookingResult = await pool.query(
@@ -250,18 +218,13 @@ router.patch("/bookings/:id", async (req, res, next) => {
         AND check_in_date < $3
         AND check_out_date > $4
       `,
-      [
-        Number(finalRoomId),
-        bookingId,
-        finalCheckOutDate,
-        finalCheckInDate
-      ]
+      [Number(finalRoomId), bookingId, finalCheckOutDate, finalCheckInDate]
     );
 
     const overlappingBooking = overlappingBookingResult.rows[0];
 
     if (overlappingBooking) {
-      throw new AppError("Room is already booked for the selected dates", 400);
+      throw new AppError('Room is already booked for the selected dates', 400);
     }
 
     const totalPrice = room.price * nights;
@@ -278,24 +241,16 @@ router.patch("/bookings/:id", async (req, res, next) => {
       WHERE id = $6
       RETURNING *
       `,
-      [
-        finalGuestName,
-        finalCheckInDate,
-        finalCheckOutDate,
-        nights,
-        totalPrice,
-        bookingId,
-      ]
+      [finalGuestName, finalCheckInDate, finalCheckOutDate, nights, totalPrice, bookingId]
     );
 
     res.json({
-      message: "Booking updated successfully",
-      booking: result.rows[0]
+      message: 'Booking updated successfully',
+      booking: result.rows[0],
     });
   } catch (error) {
     next(error);
-  } 
+  }
 });
 
 export default router;
-

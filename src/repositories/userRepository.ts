@@ -1,5 +1,5 @@
-import pool from "../db.code/db";
-import { SafeUser, UserRow, DbStoreUserData } from "../types/user";
+import pool from '../db.code/db';
+import { SafeUser, UserRow, DbStoreUserData } from '../types/user';
 
 export async function findUserWithPasswordByEmail(email: string) {
   const result = await pool.query(
@@ -11,11 +11,7 @@ export async function findUserWithPasswordByEmail(email: string) {
   return (result.rows[0] as UserRow | undefined) ?? null;
 }
 
-export async function storePasswordResetToken(
-  userId: number,
-  tokenHash: string,
-  expiresAt: Date
-) {
+export async function storePasswordResetToken(userId: number, tokenHash: string, expiresAt: Date) {
   await pool.query(
     `
     INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
@@ -39,7 +35,7 @@ export async function findUserIdByPasswordResetToken(tokenHash: string) {
     `,
     [tokenHash]
   );
-  return result.rows[0] as { user_id: number; expires_at: Date } | undefined ?? null;
+  return (result.rows[0] as { user_id: number; expires_at: Date } | undefined) ?? null;
 }
 
 export async function deletePasswordResetToken(tokenHash: string) {
@@ -66,7 +62,7 @@ export async function findUsers(filters: { id?: number; email?: string }) {
     conditions.push(`LOWER(email) = LOWER($${values.length})`);
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
   const result = await pool.query(
     `
@@ -95,10 +91,7 @@ export async function findUserById(id: number) {
 }
 
 export async function validateGuestUserExists(guestUserId: number) {
-  const result = await pool.query(
-    `SELECT id, role FROM users WHERE id = $1`,
-    [guestUserId]
-  );
+  const result = await pool.query(`SELECT id, role FROM users WHERE id = $1`, [guestUserId]);
   return (result.rows[0] as { id: number; role: string } | undefined) ?? null;
 }
 

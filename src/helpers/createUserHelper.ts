@@ -1,7 +1,7 @@
-import pool from "../db.code/db";
-import { AppError } from "../errors/AppError";
-import bcrypt from "bcrypt";
-import type { SafeUser, CreateUserInput } from "../types/user";
+import pool from '../db.code/db';
+import { AppError } from '../errors/AppError';
+import bcrypt from 'bcrypt';
+import type { SafeUser, CreateUserInput } from '../types/user';
 
 export async function createAdminUserForTest(userData: CreateUserInput): Promise<SafeUser> {
   const existingUser = await pool.query(
@@ -11,7 +11,7 @@ export async function createAdminUserForTest(userData: CreateUserInput): Promise
     [userData.email.toLowerCase()]
   );
   if (existingUser.rows.length > 0) {
-    throw new AppError("Email already exists", 409);
+    throw new AppError('Email already exists', 409);
   }
 
   const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -22,8 +22,8 @@ export async function createAdminUserForTest(userData: CreateUserInput): Promise
     RETURNING id, first_name, last_name, email, role, is_active, created_at, updated_at
     `,
     [userData.firstName, userData.lastName, userData.email.toLowerCase(), hashedPassword]
-  )
-  
+  );
+
   return createdUser.rows[0] as SafeUser;
 }
 
@@ -35,7 +35,7 @@ export async function createStaffUserForTest(userData: CreateUserInput): Promise
     [userData.email.toLowerCase()]
   );
   if (existingUser.rows.length > 0) {
-    throw new AppError("Email already exists", 409);
+    throw new AppError('Email already exists', 409);
   }
 
   const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -46,7 +46,7 @@ export async function createStaffUserForTest(userData: CreateUserInput): Promise
     RETURNING id, first_name, last_name, email, role, is_active, created_at, updated_at
     `,
     [userData.firstName, userData.lastName, userData.email.toLowerCase(), hashedPassword]
-  )
+  );
 
   return createdUser.rows[0] as SafeUser;
 }

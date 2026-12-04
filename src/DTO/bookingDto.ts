@@ -16,7 +16,6 @@ export function toBookingDto(booking: BookingRow) {
     status: booking.status,
 
     // Include the cancelled_at field in the DTO if it exists
-    ...(booking.cancelled_at && { cancelledAt: booking.cancelled_at })
+    ...(booking.cancelled_at && { cancelledAt: booking.cancelled_at }),
   };
 }
-

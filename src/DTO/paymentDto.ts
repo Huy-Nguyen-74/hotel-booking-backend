@@ -1,4 +1,4 @@
-import { PaymentRow } from "../types/payment";
+import { PaymentRow } from '../types/payment';
 
 export function toPaymentDto(payment: PaymentRow) {
   return {
@@ -11,4 +11,3 @@ export function toPaymentDto(payment: PaymentRow) {
     updatedAt: payment.updated_at,
   };
 }
-

@@ -1,9 +1,9 @@
 export type RoomRow = {
-    id: number;
-    hotel_id: number;
-    type: string;
-    price: number;
-    capacity: number;
+  id: number;
+  hotel_id: number;
+  type: string;
+  price: number;
+  capacity: number;
 };
 
 export type RoomSearchFilters = {
@@ -15,7 +15,7 @@ export type RoomSearchFilters = {
   maxPrice?: number;
   checkInDate?: string;
   checkOutDate?: string;
-}
+};
 
 export type JoinRoomHotelRow = {
   id: number;
@@ -25,4 +25,4 @@ export type JoinRoomHotelRow = {
   type: string;
   price: number;
   capacity: number;
-}
+};

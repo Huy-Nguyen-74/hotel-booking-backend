@@ -24,5 +24,3 @@ export type CreateBookingInput = {
   checkInDate: string;
   checkOutDate: string;
 };
-
-

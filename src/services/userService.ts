@@ -1,5 +1,5 @@
-import bcrypt from "bcrypt";
-import { AppError } from "../errors/AppError";
+import bcrypt from 'bcrypt';
+import { AppError } from '../errors/AppError';
 import {
   createUser as repositoryCreateUser,
   deactivateUserById as repositoryDeactivateUserById,
@@ -8,8 +8,8 @@ import {
   findUsers as repositoryFindUsers,
   updateSelfInfo as repositoryUpdateSelfInfo,
   updateUserInfo as repositoryUpdateUserInfo,
-} from "../repositories/userRepository";
-import { CreateUserInput, SafeUser } from "../types/user";
+} from '../repositories/userRepository';
+import { CreateUserInput, SafeUser } from '../types/user';
 
 // For createUser, admin can only create staff users. Admin users cannot be created through this service.
 // However, in the future, if there are other roles that can be created by admin users, this service can be updated to allow for that. For now, it only allows for the creation of staff users.
@@ -17,11 +17,11 @@ import { CreateUserInput, SafeUser } from "../types/user";
 export async function createUser(userData: CreateUserInput) {
   const existingUser = await repositoryFindUserWithPasswordByEmail(userData.email);
   if (existingUser) {
-    throw new AppError("Email already exists", 409);
+    throw new AppError('Email already exists', 409);
   }
 
-  if (userData.role !== "staff") {
-    throw new AppError("Only staff users can be created", 400);
+  if (userData.role !== 'staff') {
+    throw new AppError('Only staff users can be created', 400);
   }
 
   const hashedPassword = await bcrypt.hash(userData.password, 10);
@@ -30,7 +30,7 @@ export async function createUser(userData: CreateUserInput) {
     lastName: userData.lastName,
     email: userData.email,
     passwordHash: hashedPassword,
-    role: "staff",
+    role: 'staff',
     isActive: true,
   });
 
@@ -45,7 +45,7 @@ export async function getUsers(filters: { id?: number; email?: string }) {
 export async function getSelfInfo(id: number) {
   const user = await repositoryFindUserById(id);
   if (!user) {
-    throw new AppError("User not found", 404);
+    throw new AppError('User not found', 404);
   }
 
   return user as SafeUser;
@@ -54,21 +54,26 @@ export async function getSelfInfo(id: number) {
 export async function deactivateUserById(id: number) {
   const user = await repositoryFindUserById(id);
   if (!user || user?.is_active === false) {
-    throw new AppError("User not found", 404);
+    throw new AppError('User not found', 404);
   }
 
   const deactivatedUser = await repositoryDeactivateUserById(id);
   if (!deactivatedUser) {
-    throw new AppError("Failed to deactivate user", 500);
+    throw new AppError('Failed to deactivate user', 500);
   }
 
   return deactivatedUser as SafeUser;
 }
 
-export async function updateSelfInfo(id: number, firstName?: string, lastName?: string, password?: string) {
+export async function updateSelfInfo(
+  id: number,
+  firstName?: string,
+  lastName?: string,
+  password?: string
+) {
   const user = await repositoryFindUserById(id);
   if (!user) {
-    throw new AppError("User not found", 404);
+    throw new AppError('User not found', 404);
   }
 
   const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
@@ -85,7 +90,7 @@ export async function updateUserInfo(
 ) {
   const user = await repositoryFindUserById(id);
   if (!user) {
-    throw new AppError("User not found", 404);
+    throw new AppError('User not found', 404);
   }
 
   const updatedUser = await repositoryUpdateUserInfo(id, firstName, lastName, isActive);

@@ -33,109 +33,125 @@ Further notes:
 
 */
 
-import pool from "../db.code/db";
+import pool from '../db.code/db';
 
-export async function findBookings(filters: { 
-    bookingId?: number;
-    hotelId?: number; 
-    roomId?: number; 
-    guestName?: string; 
-    capacity?: number; 
-    checkInDate?: string; 
-    checkOutDate?: string }) {
-    
-    const values: Array<string | number> = [];
-    const conditions: string[] = [];
+export async function findBookings(filters: {
+  bookingId?: number;
+  hotelId?: number;
+  roomId?: number;
+  guestName?: string;
+  capacity?: number;
+  checkInDate?: string;
+  checkOutDate?: string;
+}) {
+  const values: Array<string | number> = [];
+  const conditions: string[] = [];
 
-    if (filters.bookingId !== undefined) {
-        conditions.push(`id = $${values.length + 1}`);
-        values.push(filters.bookingId);
-    }
+  if (filters.bookingId !== undefined) {
+    conditions.push(`id = $${values.length + 1}`);
+    values.push(filters.bookingId);
+  }
 
-    if (filters.hotelId !== undefined) {
-        conditions.push(`hotel_id = $${values.length + 1}`);
-        values.push(filters.hotelId);
-    }
+  if (filters.hotelId !== undefined) {
+    conditions.push(`hotel_id = $${values.length + 1}`);
+    values.push(filters.hotelId);
+  }
 
-    if (filters.roomId !== undefined) {
-        conditions.push(`room_id = $${values.length + 1}`);
-        values.push(filters.roomId);
-    }
+  if (filters.roomId !== undefined) {
+    conditions.push(`room_id = $${values.length + 1}`);
+    values.push(filters.roomId);
+  }
 
-    if (filters.guestName !== undefined) {
-        conditions.push(`guest_name ILIKE $${values.length + 1}`);
-        values.push(`%${filters.guestName}%`);
-    }
+  if (filters.guestName !== undefined) {
+    conditions.push(`guest_name ILIKE $${values.length + 1}`);
+    values.push(`%${filters.guestName}%`);
+  }
 
-    if (filters.capacity !== undefined) {
-        conditions.push(`capacity = $${values.length + 1}`);
-        values.push(filters.capacity);
-    }
+  if (filters.capacity !== undefined) {
+    conditions.push(`capacity = $${values.length + 1}`);
+    values.push(filters.capacity);
+  }
 
-    if (filters.checkInDate !== undefined) {
-        conditions.push(`check_in_date = $${values.length + 1}`);
-        values.push(filters.checkInDate);
-    }
+  if (filters.checkInDate !== undefined) {
+    conditions.push(`check_in_date = $${values.length + 1}`);
+    values.push(filters.checkInDate);
+  }
 
-    if (filters.checkOutDate !== undefined) {
-        conditions.push(`check_out_date = $${values.length + 1}`);
-        values.push(filters.checkOutDate);
-    }
+  if (filters.checkOutDate !== undefined) {
+    conditions.push(`check_out_date = $${values.length + 1}`);
+    values.push(filters.checkOutDate);
+  }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-    const query = `SELECT * FROM bookings ${whereClause}`;
-    const result = await pool.query(query, values);
-    return result.rows;
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const query = `SELECT * FROM bookings ${whereClause}`;
+  const result = await pool.query(query, values);
+  return result.rows;
 }
 
 export async function guestViewAllBookingHistory(guestUserId: number) {
-    const result = await pool.query(
-        `
+  const result = await pool.query(
+    `
         SELECT * FROM bookings
         WHERE guest_user_id = $1
         ORDER BY check_in_date DESC
         `,
-        [guestUserId]
-    );
-    return result.rows;
+    [guestUserId]
+  );
+  return result.rows;
 }
 
 export async function guestViewOneSpecificBooking(guestUserId: number, bookingId: number) {
-    const result = await pool.query(
-        `
+  const result = await pool.query(
+    `
         SELECT * FROM bookings
         WHERE guest_user_id = $1 AND id = $2
         `,
-        [guestUserId, bookingId]
-    );
-    return result.rows[0];
+    [guestUserId, bookingId]
+  );
+  return result.rows[0];
 }
 
-export async function createBooking(booking: { 
-    hotelId: number; 
-    roomId: number; 
-    guestName: string; 
-    guestCount: number; 
-    guestUserId?: number;
-    createdByUserId: number;
-    checkInDate: string; 
-    checkOutDate: string; 
-    nights: number; 
-    totalPrice: number }) {
-
-    const result = await pool.query(
-        `
+export async function createBooking(booking: {
+  hotelId: number;
+  roomId: number;
+  guestName: string;
+  guestCount: number;
+  guestUserId?: number;
+  createdByUserId: number;
+  checkInDate: string;
+  checkOutDate: string;
+  nights: number;
+  totalPrice: number;
+}) {
+  const result = await pool.query(
+    `
         INSERT INTO bookings (hotel_id, room_id, guest_name, guest_count, guest_user_id, created_by_user_id, check_in_date, check_out_date, nights, total_price)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         RETURNING *
         `,
-        [booking.hotelId, booking.roomId, booking.guestName, booking.guestCount, booking.guestUserId, booking.createdByUserId, booking.checkInDate, booking.checkOutDate, booking.nights, booking.totalPrice]
-    );
-    return result.rows[0];
+    [
+      booking.hotelId,
+      booking.roomId,
+      booking.guestName,
+      booking.guestCount,
+      booking.guestUserId,
+      booking.createdByUserId,
+      booking.checkInDate,
+      booking.checkOutDate,
+      booking.nights,
+      booking.totalPrice,
+    ]
+  );
+  return result.rows[0];
 }
 
-export async function checkOverlappingBookings(roomId: number, checkInDate: string, checkOutDate: string, excludeBookingId?: number) {
-    /*
+export async function checkOverlappingBookings(
+  roomId: number,
+  checkInDate: string,
+  checkOutDate: string,
+  excludeBookingId?: number
+) {
+  /*
     Check overlapping bookings: a booking overlaps if:
     - The new booking's check-in date is before or equal to an existing booking's check-out date AND
     - The new booking's check-out date is after or equal to an existing booking's check-in date.
@@ -146,33 +162,38 @@ export async function checkOverlappingBookings(roomId: number, checkInDate: stri
     -> This is not overlapping because the new booking ends on the same day the existing booking starts, which is allowed.
     Because of that, the condition to check is check_in_date < $2 and check_out_date > $3.
     */
-    const overlappingBooking = await pool.query(
-        `
+  const overlappingBooking = await pool.query(
+    `
         SELECT *
         FROM bookings
         WHERE room_id = $1
           AND check_in_date < $2
           AND check_out_date > $3
           AND status <> 'cancelled'
-          ${excludeBookingId !== undefined ? `AND id != $4` : ""}
+          ${excludeBookingId !== undefined ? `AND id != $4` : ''}
         `,
-        excludeBookingId !== undefined ? [roomId, checkOutDate, checkInDate, excludeBookingId] : [roomId, checkOutDate, checkInDate]
-    );
-    return overlappingBooking.rows;
+    excludeBookingId !== undefined
+      ? [roomId, checkOutDate, checkInDate, excludeBookingId]
+      : [roomId, checkOutDate, checkInDate]
+  );
+  return overlappingBooking.rows;
 }
 
-export async function updateBooking(bookingId: number, updates: { 
+export async function updateBooking(
+  bookingId: number,
+  updates: {
     hotelId?: number;
     roomId?: number;
     guestName?: string;
-    checkInDate?: string;  
-    checkOutDate?: string; 
+    checkInDate?: string;
+    checkOutDate?: string;
     guestCount?: number;
-    nights?: number; 
-    totalPrice?: number }) {
-
-    const result = await pool.query(
-        `
+    nights?: number;
+    totalPrice?: number;
+  }
+) {
+  const result = await pool.query(
+    `
         UPDATE bookings
         SET hotel_id = COALESCE($2, hotel_id), 
             room_id = COALESCE($3, room_id),
@@ -185,9 +206,19 @@ export async function updateBooking(bookingId: number, updates: {
         WHERE id = $1
         RETURNING *
         `,
-        [bookingId, updates.hotelId, updates.roomId, updates.guestName, updates.guestCount, updates.checkInDate, updates.checkOutDate, updates.nights, updates.totalPrice]
-    );
-    return result.rows[0];
+    [
+      bookingId,
+      updates.hotelId,
+      updates.roomId,
+      updates.guestName,
+      updates.guestCount,
+      updates.checkInDate,
+      updates.checkOutDate,
+      updates.nights,
+      updates.totalPrice,
+    ]
+  );
+  return result.rows[0];
 }
 
 /*
@@ -197,8 +228,8 @@ export async function updateBooking(bookingId: number, updates: {
 */
 
 export async function cancelBooking(bookingId: number, cancelledByUserId: number) {
-    const result = await pool.query(
-        `
+  const result = await pool.query(
+    `
         UPDATE bookings
         SET status = 'cancelled',
             cancelled_at = NOW(),
@@ -206,22 +237,19 @@ export async function cancelBooking(bookingId: number, cancelledByUserId: number
         WHERE id = $1
         RETURNING *
         `,
-        [bookingId, cancelledByUserId]
-    );
-    return result.rows[0];
+    [bookingId, cancelledByUserId]
+  );
+  return result.rows[0];
 }
 
 export async function deleteBooking(bookingId: number) {
-    const result = await pool.query(
-        `
+  const result = await pool.query(
+    `
         DELETE FROM bookings
         WHERE id = $1
         RETURNING *
         `,
-        [bookingId]
-    );
-    return result.rows[0];
+    [bookingId]
+  );
+  return result.rows[0];
 }
-
-
-
