@@ -1,4 +1,4 @@
-import { SafeUser } from "../types/auth";
+import { SafeUser } from '../types/auth';
 
 export function toAuthDto(user: SafeUser) {
   return {
@@ -9,4 +9,3 @@ export function toAuthDto(user: SafeUser) {
     role: user.role,
   };
 }
-

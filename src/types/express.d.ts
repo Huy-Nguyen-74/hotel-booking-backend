@@ -1,5 +1,5 @@
-import "express";
-import { AuthUser } from "./auth";
+import 'express';
+import { AuthUser } from './auth';
 
 declare global {
   namespace Express {

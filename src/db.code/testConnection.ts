@@ -1,4 +1,4 @@
-import pool from "./db"; // Import database connection
+import pool from './db'; // Import database connection
 
 async function testConnection() {
   // Database queries take time, so we use async
@@ -6,13 +6,12 @@ async function testConnection() {
   try {
     // Try connecting to PostgreSQL
 
-    const result = await pool.query("SELECT NOW()");
+    const result = await pool.query('SELECT NOW()');
     // Send SQL to PostgreSQL:
     // "What time is it right now?"
 
     console.log(result.rows);
     // Print PostgreSQL's answer
-
   } catch (error) {
     // If connection/query fails
 

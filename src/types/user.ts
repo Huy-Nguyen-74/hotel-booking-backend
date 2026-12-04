@@ -23,12 +23,11 @@ export type UserRow = {
   last_name: string;
   email: string;
   password_hash: string;
-  role: "admin" | "staff" | "guest";
+  role: 'admin' | 'staff' | 'guest';
   is_active: boolean;
   created_at: string;
   updated_at: string;
 };
-
 
 // This is the shape of the safe user data returned from the database, excluding the password hash
 export type SafeUser = {
@@ -36,9 +35,8 @@ export type SafeUser = {
   first_name: string;
   last_name: string;
   email: string;
-  role: "admin" | "staff" | "guest";
+  role: 'admin' | 'staff' | 'guest';
   is_active: boolean;
   created_at: string;
   updated_at: string;
 };
-

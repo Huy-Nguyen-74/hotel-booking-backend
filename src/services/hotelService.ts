@@ -1,9 +1,9 @@
-import { AppError } from "../errors/AppError";
+import { AppError } from '../errors/AppError';
 import {
   findHotels,
   createHotel as repositoryCreateHotel,
   updateHotel as repositoryUpdateHotel,
-} from "../repositories/hotelRepository";
+} from '../repositories/hotelRepository';
 
 /*
 For getHotels:
@@ -13,9 +13,8 @@ For getHotels:
 */
 
 export async function getHotels(filters: { hotelId?: number; name?: string; city?: string }) {
-    return await findHotels(filters);
+  return await findHotels(filters);
 }
-
 
 /*
 For createHotel:
@@ -32,21 +31,19 @@ For updateHotel:
 */
 
 export async function createHotel(name: string, city: string) {
-    
-    const overlapHotel = await findHotels({ name, city });
-    if (overlapHotel.length > 0) {
-        throw new AppError("Hotel already exists", 400);
-    }
+  const overlapHotel = await findHotels({ name, city });
+  if (overlapHotel.length > 0) {
+    throw new AppError('Hotel already exists', 400);
+  }
 
-    return await repositoryCreateHotel(name, city);
+  return await repositoryCreateHotel(name, city);
 }
 
 export async function updateHotel(hotelId: number, name?: string, city?: string) {
-    
-    const hotel = await findHotels({ hotelId });
-    if (hotel.length === 0) {
-        throw new AppError("Hotel not found", 404);
-    }
+  const hotel = await findHotels({ hotelId });
+  if (hotel.length === 0) {
+    throw new AppError('Hotel not found', 404);
+  }
 
-    return await repositoryUpdateHotel(hotelId, name, city);
+  return await repositoryUpdateHotel(hotelId, name, city);
 }

@@ -1,6 +1,5 @@
 export type HotelRow = {
-    id: number;
-    name: string;
-    city: string;
+  id: number;
+  name: string;
+  city: string;
 };
-
