@@ -9,7 +9,7 @@ const databaseUrl = process.env.DATABASE_URL;
 const pool = databaseUrl
   ? new Pool({
       connectionString:
-        process.env.NODE_ENV === 'test' // Whenever npm test is run, Jest automatically sets NODE_ENV to 'test'
+        process.env.NODE_ENV === 'test' // Whenever npm test is run, Jest automatically sets NODE_ENV to 'test' (this is Jest's default behavior)
           ? (process.env.TEST_DATABASE_URL ??
             databaseUrl.replace(/\/hotel_booking(?:\?.*)?$/, '/hotel_booking_test'))
           : databaseUrl,
