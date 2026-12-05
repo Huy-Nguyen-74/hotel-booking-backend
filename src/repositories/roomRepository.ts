@@ -65,7 +65,7 @@ export async function findAvailableRooms(filters: RoomSearchFilters) {
   }
 
   if (filters.city !== undefined) {
-    conditions.push(`city = $${values.length + 1}`);
+    conditions.push(`LOWER(city) = LOWER($${values.length + 1})`);
     values.push(filters.city);
   }
 
