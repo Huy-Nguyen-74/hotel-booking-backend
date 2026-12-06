@@ -4,6 +4,7 @@ import {
   getHotels as serviceGetHotels,
   createHotel as serviceCreateHotel,
   updateHotel as serviceUpdateHotel,
+  getAllCities as serviceGetAllCities,
 } from '../services/hotelService';
 import { toHotelDto } from '../DTO/hotelDto';
 
@@ -13,6 +14,15 @@ For getHotels:
     Invalid search value (in case of id): return 400 Bad Request.
     Valid search with no matches: return an empty array.
 */
+
+export async function getAllCities(req: Request, res: Response, next: NextFunction) {
+  try {
+    const cities = await serviceGetAllCities();
+    res.json(cities);
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function getHotels(req: Request, res: Response, next: NextFunction) {
   const rawId = req.query.hotelId;

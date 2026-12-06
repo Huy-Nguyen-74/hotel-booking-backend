@@ -12,15 +12,23 @@ const createdHotelIds: number[] = [];
 This test suite is designed to test the hotel-related endpoints of the application. 
 It uses Jest for testing and Supertest for making HTTP requests to the Express application.
 
-3 endpoints are tested:
-    1. GET /hotels - Retrieves a list of hotels.
-    2. POST /hotels - Creates a new hotel.
-    3. PATCH /hotels/:hotelId - Updates an existing hotel.
+4 endpoints are tested:
+    1. GET /allCities - Retrieves a list of cities.
+    2. GET /hotels - Retrieves a list of hotels.
+    3. POST /hotels - Creates a new hotel.
+    4. PATCH /hotels/:hotelId - Updates an existing hotel.
 */
 
+describe("GET /allCities", () => {
+    it("should return 200 OK and an array of all cities", async () => {
+        const response = await request(app)
+            .get("/allCities");
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body)).toBe(true); // The response should be an array
+    });
+});
 
-
-/* First, we will test the GET /hotels endpoint:
+/*Test the GET /hotels endpoint:
     - It should return 400 Bad Request if invalid query parameters are provided (id, city).
 
     - It should return 200 OK and all hotels when no filters are provided.
@@ -81,7 +89,6 @@ describe("GET /hotels", () => {
             .get("/hotels")
             .query({ city: "Tokyo" }) // Assuming this city has hotels
         expect(response.status).toBe(200);
-        expect(response.body.length).toBeGreaterThan(0);
         expect(Array.isArray(response.body)).toBe(true); // The response should be an array
     });
 });

@@ -1,6 +1,7 @@
 import { AppError } from '../errors/AppError';
 import {
   findHotels,
+  getAllCities as repositoryGetAllCities,
   createHotel as repositoryCreateHotel,
   updateHotel as repositoryUpdateHotel,
 } from '../repositories/hotelRepository';
@@ -11,6 +12,10 @@ For getHotels:
     Invalid search value (in case of id): return 400 Bad Request.
     Valid search with no matches: return an empty array.
 */
+
+export async function getAllCities() {
+  return await repositoryGetAllCities();
+}
 
 export async function getHotels(filters: { hotelId?: number; name?: string; city?: string }) {
   return await findHotels(filters);

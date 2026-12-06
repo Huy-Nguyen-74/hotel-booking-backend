@@ -7,6 +7,11 @@ For getHotels:
     Valid search with no matches: return an empty array.
 */
 
+export async function getAllCities() {
+  const cityList = await pool.query('SELECT DISTINCT city FROM hotels ORDER BY city ASC');
+  return cityList.rows.map(row => row.city);
+}
+
 export async function findHotels(filters: { hotelId?: number; name?: string; city?: string }) {
   const values: Array<string | number> = []; // Stores query parameter values in order for $1, $2, etc.
   const conditions: string[] = []; // Stores SQL condition strings that will later form the WHERE clause.
