@@ -2,6 +2,7 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import pool from "../../src/db.code/db";
+import { daysFromToday, futureDate } from "../../src/helpers/dateHelper";
 
 import { CreateBookingInput } from "../../src/types/booking";
 import { stripe } from "../../src/integrations/stripe";
@@ -182,8 +183,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const response = await request(app)
@@ -206,8 +207,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const response = await request(app)
@@ -223,8 +224,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "", // Invalid guest name
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-05",
-      checkOutDate: "2040-07-07"
+      checkInDate: futureDate(7, 5),
+      checkOutDate: futureDate(7, 7)
     };
 
     const response = await request(app)
@@ -242,8 +243,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       // guestCount is missing
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const response = await request(app)
@@ -261,8 +262,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 15, // Exceeds room capacity
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const response = await request(app)
@@ -280,8 +281,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-05",
-      checkOutDate: "2040-07-03" // Invalid: checkOutDate before checkInDate
+      checkInDate: futureDate(7, 5),
+      checkOutDate: futureDate(7, 3) // Invalid: checkOutDate before checkInDate
     };
     const response = await request(app)
       .post("/guests/bookings")
@@ -298,8 +299,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const response = await request(app)
@@ -318,8 +319,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const initialResponse = await request(app)
@@ -335,8 +336,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-03",
-      checkOutDate: "2040-07-07"
+      checkInDate: futureDate(7, 3),
+      checkOutDate: futureDate(7, 7)
     };
 
     const overlappingResponse = await request(app)
@@ -354,8 +355,8 @@ describe("Create a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-01" // Same day, zero nights
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 1) // Same day, zero nights
     };
 
     const response = await request(app)
@@ -403,8 +404,8 @@ describe("View booking history as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const bookingData2: CreateBookingInput = {
@@ -413,8 +414,8 @@ describe("View booking history as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-10",
-      checkOutDate: "2040-07-15"
+      checkInDate: futureDate(7, 10),
+      checkOutDate: futureDate(7, 15)
     };
 
     const createResponse1 = await request(app)
@@ -487,8 +488,8 @@ describe("View a specific booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -543,8 +544,8 @@ describe("View a specific booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -629,8 +630,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -643,8 +644,8 @@ describe("Update a booking as an authenticated guest", () => {
     // Test if the same name but different dates can be updated.
     const updates = {
       guestName: "John Doe", 
-      checkInDate: "2040-07-02",
-      checkOutDate: "2040-07-06"
+      checkInDate: futureDate(7, 2),
+      checkOutDate: futureDate(7, 6)
     };
     const updateResponse = await request(app)
       .patch(`/guests/bookings/${createResponse.body.bookingId}`)
@@ -661,8 +662,8 @@ describe("Update a booking as an authenticated guest", () => {
       .patch("/guests/bookings/1")
       .send({
         guestName: "John Doe",
-        checkInDate: "2040-07-02",
-        checkOutDate: "2040-07-06"
+        checkInDate: futureDate(7, 2),
+        checkOutDate: futureDate(7, 6)
       });
     expect(response.status).toBe(401);
     expect(response.body).toHaveProperty("message", "Authentication token missing");
@@ -692,8 +693,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     const createResponse = await request(app)
       .post("/guests/bookings")
@@ -741,8 +742,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     const bookingData2: CreateBookingInput = {
       hotelId: 11,
@@ -750,8 +751,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-10",
-      checkOutDate: "2040-07-15"
+      checkInDate: futureDate(7, 10),
+      checkOutDate: futureDate(7, 15)
     };
 
     const createResponse1 = await request(app)
@@ -769,8 +770,8 @@ describe("Update a booking as an authenticated guest", () => {
     createdBookingIds.push(createResponse2.body.bookingId);
 
     const overlappingUpdates = {
-      checkInDate: "2040-07-03",
-      checkOutDate: "2040-07-12"
+      checkInDate: futureDate(7, 3),
+      checkOutDate: futureDate(7, 12)
     };
     const overlapResponse = await request(app)
       .patch(`/guests/bookings/${createResponse2.body.bookingId}`)
@@ -787,8 +788,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     const createResponse = await request(app)
       .post("/guests/bookings")
@@ -798,8 +799,8 @@ describe("Update a booking as an authenticated guest", () => {
     createdBookingIds.push(createResponse.body.bookingId);
 
     const invalidUpdates = {
-      checkInDate: "2040-07-06",
-      checkOutDate: "2040-07-02" // checkOutDate before checkInDate
+      checkInDate: futureDate(7, 6),
+      checkOutDate: futureDate(7, 2) // checkOutDate before checkInDate
     };
     const updateResponse = await request(app)
       .patch(`/guests/bookings/${createResponse.body.bookingId}`)
@@ -816,8 +817,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     const createResponse = await request(app)
       .post("/guests/bookings")
@@ -827,8 +828,8 @@ describe("Update a booking as an authenticated guest", () => {
     createdBookingIds.push(createResponse.body.bookingId);
 
     const zeroNightsUpdates = {
-      checkInDate: "2040-07-05",
-      checkOutDate: "2040-07-05" // Same day, zero nights
+      checkInDate: futureDate(7, 5),
+      checkOutDate: futureDate(7, 5) // Same day, zero nights
     };
     const response = await request(app)
       .patch(`/guests/bookings/${createResponse.body.bookingId}`)
@@ -842,8 +843,8 @@ describe("Update a booking as an authenticated guest", () => {
   it("should return 400 for invalid bookingId parameter", async () => {
     const updates = {
       guestName: "John Doe",
-      checkInDate: "2040-07-02",
-      checkOutDate: "2040-07-06"
+      checkInDate: futureDate(7, 2),
+      checkOutDate: futureDate(7, 6)
     };
     const response = await request(app)
       .patch("/guests/bookings/invalid-id")
@@ -860,8 +861,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-02",
-      checkOutDate: "2040-07-06"
+      checkInDate: futureDate(7, 2),
+      checkOutDate: futureDate(7, 6)
     };
 
     const createResponse = await request(app)
@@ -876,8 +877,8 @@ describe("Update a booking as an authenticated guest", () => {
       .set("Authorization", `Bearer ${guestToken}`)
       .send({
         guestName: 12345, // Invalid type, should be a string
-        checkInDate: "2040-07-02",
-        checkOutDate: "2040-07-06"
+        checkInDate: futureDate(7, 2),
+        checkOutDate: futureDate(7, 6)
       });
     expect(patchResponse.status).toBe(400);
     expect(patchResponse.body).toHaveProperty("message", "guestName must be a non-empty string");
@@ -890,8 +891,8 @@ describe("Update a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -915,8 +916,8 @@ describe("Update a booking as an authenticated guest", () => {
   it("should reject updates for a non-existent booking", async () => {
     const updates = {
       guestName: "John Doe",
-      checkInDate: "2040-07-02",
-      checkOutDate: "2040-07-06"
+      checkInDate: futureDate(7, 2),
+      checkOutDate: futureDate(7, 6)
     };
     const response = await request(app)
       .patch("/guests/bookings/9999")
@@ -964,8 +965,8 @@ describe("Cancel a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -991,8 +992,8 @@ describe("Cancel a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -1013,8 +1014,8 @@ describe("Cancel a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-06"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 6)
     };
 
     const newCreateResponse = await request(app)
@@ -1068,8 +1069,8 @@ describe("Cancel a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -1098,8 +1099,8 @@ describe("Cancel a booking as an authenticated guest", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2020-01-01", // Past date
-      checkOutDate: "2020-01-05"
+      checkInDate: daysFromToday(-30), // Past date
+      checkOutDate: daysFromToday(-26)
     };
 
     const createResponse = await request(app)
@@ -1144,8 +1145,8 @@ describe("Cancel a booking as an authenticated guest", () => {
       guestName: "Second Guest",
       createdByUserId: secondGuestResponse.body.userId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const otherCreateResponse = await request(app)
@@ -1212,8 +1213,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     
     const createResponse = await request(app)
@@ -1246,8 +1247,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     
     const createResponse = await request(app)
@@ -1285,8 +1286,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -1317,8 +1318,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -1398,8 +1399,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     const createBookingResponse = await request(app)
       .post("/guests/bookings")
@@ -1451,8 +1452,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
 
     const createResponse = await request(app)
@@ -1481,8 +1482,8 @@ it("should process payment for the authenticated guest's booking", async () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-07-01",
-      checkOutDate: "2040-07-05"
+      checkInDate: futureDate(7, 1),
+      checkOutDate: futureDate(7, 5)
     };
     
     const createResponse = await request(app)
@@ -1543,8 +1544,8 @@ describe("Stripe webhook for payment events", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-09-10",
-      checkOutDate: "2040-09-15"
+      checkInDate: futureDate(9, 10),
+      checkOutDate: futureDate(9, 15)
     };
 
     const createResponse = await request(app)
@@ -1595,8 +1596,8 @@ describe("Stripe webhook for payment events", () => {
       guestName: "John Doe",
       createdByUserId: guestUserId,
       guestCount: 1,
-      checkInDate: "2040-09-20",
-      checkOutDate: "2040-09-25"
+      checkInDate: futureDate(9, 20),
+      checkOutDate: futureDate(9, 25)
     };
 
     const createResponse = await request(app)

@@ -28,6 +28,12 @@ export async function searchAvailableRooms(filters: {
   checkInDate?: string;
   checkOutDate?: string;
 }) {
+  const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo'}).format(new Date());
+
+  if (filters.checkInDate && new Date(filters.checkInDate) < new Date(today)) {
+    throw new AppError('checkInDate cannot be in the past', 400);
+  }
+  
   if (
     filters.checkInDate &&
     filters.checkOutDate &&

@@ -14,6 +14,7 @@ import request from "supertest";
 import { app } from "../src/app";
 import pool from "../src/db.code/db";
 import { authHeaders } from "../src/helpers/authHelper";
+import { futureDate } from "../src/helpers/dateHelper";
 import { adminLoginForTest, staffLoginForTest } from "../src/helpers/loginHelper";
 
 const createdBookingIds: number[] = [];
@@ -189,8 +190,8 @@ describe("POST /bookings", () => {
       hotelId: 1,
       roomId: 1,
       guestName: "Test Guest",
-      checkInDate: "2040-10-01",
-      checkOutDate: "2040-10-03",
+      checkInDate: futureDate(10, 1),
+      checkOutDate: futureDate(10, 3),
     });
     expect(response.status).toBe(401);
     expect(response.body).toEqual({
@@ -247,8 +248,8 @@ describe("POST /bookings", () => {
       roomId: 1,
       guestName: "Invalid Hotel Test",
       guestCount: 1,
-      checkInDate: "2040-10-01",
-      checkOutDate: "2040-10-03",
+      checkInDate: futureDate(10, 1),
+      checkOutDate: futureDate(10, 3),
     });
 
     expect(response.status).toBe(404);
@@ -265,8 +266,8 @@ describe("POST /bookings", () => {
       roomId: 999,
       guestName: "Invalid Room Test",
       guestCount: 1,
-      checkInDate: "2040-10-10",
-      checkOutDate: "2040-10-12",
+      checkInDate: futureDate(10, 10),
+      checkOutDate: futureDate(10, 12),
     });
 
     expect(response.status).toBe(404);
@@ -283,8 +284,8 @@ describe("POST /bookings", () => {
       roomId: 1,
       guestName: "Invalid Guest Count Test",
       guestCount: -1,
-      checkInDate: "2040-10-10",
-      checkOutDate: "2040-10-12",
+      checkInDate: futureDate(10, 10),
+      checkOutDate: futureDate(10, 12),
     });
 
     expect(response.status).toBe(400);
@@ -300,8 +301,8 @@ describe("POST /bookings", () => {
       hotelId: 10,
       roomId: 1,
       guestName: "Missing Guest Count Test",
-      checkInDate: "2040-10-10",
-      checkOutDate: "2040-10-12",
+      checkInDate: futureDate(10, 10),
+      checkOutDate: futureDate(10, 12),
     });
 
     expect(response.status).toBe(400);
@@ -318,8 +319,8 @@ describe("POST /bookings", () => {
       roomId: 1,
       guestName: "Exceed Guest Count Test",
       guestCount: 10, // Assuming the room capacity is less than 10
-      checkInDate: "2040-10-10",
-      checkOutDate: "2040-10-12",
+      checkInDate: futureDate(10, 10),
+      checkOutDate: futureDate(10, 12),
     });
 
     expect(response.status).toBe(400);
@@ -336,8 +337,8 @@ describe("POST /bookings", () => {
       roomId: 1,
       guestName: "Invalid Date Test",
       guestCount: 1,
-      checkInDate: "2040-10-10",
-      checkOutDate: "2040-10-05",
+      checkInDate: futureDate(10, 10),
+      checkOutDate: futureDate(10, 5),
     });
 
     expect(response.status).toBe(400);
@@ -355,8 +356,8 @@ describe("POST /bookings", () => {
       roomId: 4,
       guestName: "Overlap Test",
       guestCount: 2,
-      checkInDate: "2040-11-01",
-      checkOutDate: "2040-11-05",
+      checkInDate: futureDate(11, 1),
+      checkOutDate: futureDate(11, 5),
     });
     expect(createResponse.status).toBe(201);
 
@@ -367,8 +368,8 @@ describe("POST /bookings", () => {
       roomId: 4,
       guestName: "Overlap Test 2",
       guestCount: 2,
-      checkInDate: "2040-11-03",
-      checkOutDate: "2040-11-07",
+      checkInDate: futureDate(11, 3),
+      checkOutDate: futureDate(11, 7),
     });
 
     expect(response.status).toBe(409);
@@ -385,8 +386,8 @@ describe("POST /bookings", () => {
       roomId: 4,
       guestName: "Success Test",
       guestCount: 2,
-      checkInDate: "2040-12-12",
-      checkOutDate: "2040-12-15",
+      checkInDate: futureDate(12, 12),
+      checkOutDate: futureDate(12, 15),
     });
 
     expect(response.status).toBe(201);
@@ -420,8 +421,8 @@ describe("POST /bookings", () => {
       roomId: 4,
       guestName: "Success Test with Guest",
       guestCount: 2,
-      checkInDate: "2040-12-12",
-      checkOutDate: "2040-12-15",
+      checkInDate: futureDate(12, 12),
+      checkOutDate: futureDate(12, 15),
       guestUserId: guestUserResponse.body.userId,
     });
     expect(response.status).toBe(201);
@@ -505,8 +506,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Patch Test",
       guestCount: 2,
-      checkInDate: "2040-02-01",
-      checkOutDate: "2040-02-04",
+      checkInDate: futureDate(2, 1),
+      checkOutDate: futureDate(2, 4),
     });
     expect(createResponse.status).toBe(201);
 
@@ -515,8 +516,8 @@ describe("PATCH /bookings/:bookingId", () => {
 
     const patchResponse = await request(app).patch(`/bookings/${bookingId}`).set(authHeaders(staffToken)).send({
       guestName: "Patch Test Updated",
-      checkInDate: "2040-02-05",
-      checkOutDate: "2040-02-08",
+      checkInDate: futureDate(2, 5),
+      checkOutDate: futureDate(2, 8),
     });
     expect(patchResponse.status).toBe(200);
     expect(patchResponse.body.message).toBe("Booking updated successfully");
@@ -547,8 +548,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Patch Test with Guest",
       guestCount: 2,
-      checkInDate: "2040-02-01",
-      checkOutDate: "2040-02-04",
+      checkInDate: futureDate(2, 1),
+      checkOutDate: futureDate(2, 4),
       guestUserId: guestUserResponse.body.userId,
     });
     expect(createResponse.status).toBe(201);
@@ -557,8 +558,8 @@ describe("PATCH /bookings/:bookingId", () => {
 
     const patchResponse = await request(app).patch(`/bookings/${bookingId}`).set(authHeaders(staffToken)).send({
       guestName: "Patch Test Updated",
-      checkInDate: "2040-02-05",
-      checkOutDate: "2040-02-08",
+      checkInDate: futureDate(2, 5),
+      checkOutDate: futureDate(2, 8),
     });
     expect(patchResponse.status).toBe(200);
     expect(patchResponse.body.message).toBe("Booking updated successfully");
@@ -585,8 +586,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Invalid Patch Test",
       guestCount: 2,
-      checkInDate: "2040-03-01",
-      checkOutDate: "2040-03-04",
+      checkInDate: futureDate(3, 1),
+      checkOutDate: futureDate(3, 4),
     });
     expect(createResponse.status).toBe(201);
 
@@ -594,8 +595,8 @@ describe("PATCH /bookings/:bookingId", () => {
     createdBookingIds.push(bookingId);
 
     const patchResponse = await request(app).patch(`/bookings/${bookingId}`).set(authHeaders(adminToken)).send({
-      checkInDate: "2040-03-10",
-      checkOutDate: "2040-03-05",
+      checkInDate: futureDate(3, 10),
+      checkOutDate: futureDate(3, 5),
     });
     expect(patchResponse.status).toBe(400);
     expect(patchResponse.body).toEqual({
@@ -610,8 +611,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 5, // This room has a capacity of 4
       guestName: "Invalid Guest Count Patch Test",
       guestCount: 2,
-      checkInDate: "2040-06-01",
-      checkOutDate: "2040-06-05",
+      checkInDate: futureDate(6, 1),
+      checkOutDate: futureDate(6, 5),
     });
     expect(createResponse.status).toBe(201);
 
@@ -634,8 +635,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 5, // This room has a capacity of 4
       guestName: "Exceed Guest Count Patch Test",
       guestCount: 2,
-      checkInDate: "2040-05-01",
-      checkOutDate: "2040-05-05",
+      checkInDate: futureDate(5, 1),
+      checkOutDate: futureDate(5, 5),
     });
     expect(createResponse.status).toBe(201);
 
@@ -658,8 +659,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Overlap Patch Test",
       guestCount: 2,
-      checkInDate: "2040-04-01",
-      checkOutDate: "2040-04-05",
+      checkInDate: futureDate(4, 1),
+      checkOutDate: futureDate(4, 5),
     });
     expect(createResponseA.status).toBe(201);
 
@@ -671,8 +672,8 @@ describe("PATCH /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Overlap Patch Test 2",
       guestCount: 2,
-      checkInDate: "2040-04-10",
-      checkOutDate: "2040-04-15",
+      checkInDate: futureDate(4, 10),
+      checkOutDate: futureDate(4, 15),
     });
     expect(createResponseB.status).toBe(201);
 
@@ -680,8 +681,8 @@ describe("PATCH /bookings/:bookingId", () => {
     createdBookingIds.push(bookingIdB);
 
     const patchResponse = await request(app).patch(`/bookings/${bookingIdB}`).set(authHeaders(adminToken)).send({
-      checkInDate: "2040-04-03",
-      checkOutDate: "2040-04-12",
+      checkInDate: futureDate(4, 3),
+      checkOutDate: futureDate(4, 12),
     });
 
     expect(patchResponse.status).toBe(409);
@@ -727,8 +728,8 @@ describe("DELETE /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Delete Test",
       guestCount: 2,
-      checkInDate: "2040-05-01",
-      checkOutDate: "2040-05-04",
+      checkInDate: futureDate(5, 1),
+      checkOutDate: futureDate(5, 4),
     });
     expect(createResponse.status).toBe(201);
 
@@ -753,8 +754,8 @@ describe("DELETE /bookings/:bookingId", () => {
       roomId: 4,
       guestName: "Delete Test 2",
       guestCount: 2,
-      checkInDate: "2040-06-01",
-      checkOutDate: "2040-06-04",
+      checkInDate: futureDate(6, 1),
+      checkOutDate: futureDate(6, 4),
     });
     expect(createResponse.status).toBe(201);
 

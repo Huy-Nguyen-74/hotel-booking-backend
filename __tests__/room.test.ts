@@ -3,6 +3,7 @@ import request from "supertest";
 import { app } from "../src/app";
 import pool from "../src/db.code/db";
 import { authHeaders } from "../src/helpers/authHelper";
+import { daysFromToday, futureDate } from "../src/helpers/dateHelper";
 import { adminLoginForTest, staffLoginForTest } from "../src/helpers/loginHelper";
 
 /*
@@ -214,7 +215,7 @@ Success:
 Rejections:
 - Invalid input → 400.
 - Lacking required fields → 400.
-- Broken business rule → 400 (checkInDate comes after checkOutDate; minPrice is larger than maxPrice)
+- Broken business rule → 400 (checkInDate in the past; checkInDate comes after checkOutDate; minPrice is larger than maxPrice)
 - Missing resource → not applicable.
 - Conflict → not applicable.
 
@@ -232,8 +233,8 @@ describe("GET /available-rooms", () => {
         const response = await request(app).get("/available-rooms").query({
             // These are all real test data, so should work
             city: "Osaka",
-            checkInDate: "2028-06-07",
-            checkOutDate: "2028-06-15",      
+            checkInDate: daysFromToday(500),
+            checkOutDate: daysFromToday(508),
             guestCount: 2
         });
         expect(response.status).toBe(200);
@@ -247,8 +248,8 @@ describe("GET /available-rooms", () => {
     it("should return 200 OK when no room matches (Ex: city doesn't exist)", async () => {
         const response = await request(app).get("/available-rooms").query({
             city: "cityNotExisting",
-            checkInDate: "2028-06-07",
-            checkOutDate: "2028-06-15",
+            checkInDate: daysFromToday(500),
+            checkOutDate: daysFromToday(508),
             guestCount: 2
         });
         expect(response.status).toBe(200);
@@ -256,22 +257,51 @@ describe("GET /available-rooms", () => {
     });
 
     it("should return 200 OK, excluding the room that was already booked", async () => {
+        const createGuestResponse = await request(app).post("/guests").send({
+            firstName: "Guest Test",
+            lastName: "User",
+            email: "guest.test1@hotel.local",
+            password: "securepassword123456"
+        });
+        expect(createGuestResponse.status).toBe(201);
+            
+        const loginResponse = await request(app).post("/login").send({
+            email: createGuestResponse.body.email,
+            password: "securepassword123456"
+        });
+        expect(loginResponse.status).toBe(200);
+        const guestToken = loginResponse.body.token;
+
+        const createBookingResponse = await request(app).post("/guests/bookings").set(authHeaders(guestToken)).send({
+            hotelId: 11,
+            roomId: 3,
+            guestName: "guest name",
+            createdByUserId: loginResponse.body.user.id,
+            guestCount: 1,
+            checkInDate: futureDate(11, 5),
+            checkOutDate: futureDate(11, 7)
+        });
+        expect(createBookingResponse.status).toBe(201);
+                
         const response = await request(app).get("/available-rooms").query({
-            // Room with roomId as 1 has been booked between June 10 - June 20, 2026
-            city: "Tokyo",
-            checkInDate: "2026-06-05",
-            checkOutDate: "2026-06-25",
+            city: "Osaka", // roomId 3 is in Osaka
+            checkInDate: futureDate(11, 5),
+            checkOutDate: futureDate(11, 7),
             guestCount: 1
         })
         expect(response.status).toBe(200);
-        expect(response.body).not.toContainEqual(expect.objectContaining({ roomId: 1}));
+        expect(response.body).not.toContainEqual(expect.objectContaining({ roomId: createBookingResponse.body.roomId}));
+    
+        // Delete created user and booking:
+        await pool.query("DELETE FROM bookings WHERE id = $1", [createBookingResponse.body.bookingId]);
+        await pool.query("DELETE FROM users WHERE email = $1", [createGuestResponse.body.email]);
     });
 
     it("should return 200 OK with an array of rooms (using added filters)", async () => {
         const response = await request(app).get("/available-rooms").query({
             city: "Tokyo",
-            checkInDate: "2028-05-08",
-            checkOutDate: "2028-05-20",
+            checkInDate: daysFromToday(400),
+            checkOutDate: daysFromToday(412),
             guestCount: 2,
             type: "Double"
         });
@@ -289,13 +319,29 @@ describe("GET /available-rooms", () => {
     it("should return 200 OK with an empty array of rooms when added filters don't match any", async() => {
         const response = await request(app).get("/available-rooms").query({
             city: "Osaka",
-            checkInDate: "2029-06-07",
-            checkOutDate: "2029-06-21",
+            checkInDate: daysFromToday(900),
+            checkOutDate: daysFromToday(914),
             guestCount: 2,
             minPrice: 1000000000
         });
         expect(response.status).toBe(200);
         expect(response.body.length).toBe(0);
+    });
+
+    it("should return 200 OK with an array of rooms in case of checkInDate being today", async() => {
+        const todayAsCheckInDate = daysFromToday(0);
+        const checkOutDate = daysFromToday(5);
+
+        const response = await request(app)
+            .get("/available-rooms")
+            .query({
+                city: "Osaka",
+                checkInDate: todayAsCheckInDate,
+                checkOutDate: checkOutDate,
+                guestCount: 2,
+            });
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body)).toBe(true);
     });
 
     // Testing failure cases
@@ -304,8 +350,8 @@ describe("GET /available-rooms", () => {
             .get("/available-rooms")
             .query({
                 city: "Osaka",
-                checkInDate: "2029-06-07",
-                checkOutDate: "2029-06-21",
+                checkInDate: daysFromToday(900),
+                checkOutDate: daysFromToday(914),
                 guestCount: 2,
                 minPrice: "invalid"// Invalid price
             });
@@ -318,8 +364,8 @@ describe("GET /available-rooms", () => {
             .get("/available-rooms")
             .query({
                 city: "Osaka",
-                checkInDate: "2029-06-07",
-                checkOutDate: "2029-06-21",
+                checkInDate: daysFromToday(900),
+                checkOutDate: daysFromToday(914),
                 guestCount: 2,
                 hotelId: "" // Invalid hotelId
             });
@@ -332,8 +378,8 @@ describe("GET /available-rooms", () => {
             .get("/available-rooms")
             .query({
                 city: "Osaka",
-                checkInDate: "2029-06-07",
-                checkOutDate: "2029-06-21",
+                checkInDate: daysFromToday(900),
+                checkOutDate: daysFromToday(914),
                 guestCount: 2,
                 minPrice: 200,
                 maxPrice: 100
@@ -346,12 +392,25 @@ describe("GET /available-rooms", () => {
         const response = await request(app)
             .get("/available-rooms")
             .query({
-                checkInDate: "2029-06-07",
-                checkOutDate: "2029-06-21",
+                checkInDate: daysFromToday(900),
+                checkOutDate: daysFromToday(914),
                 guestCount: 3
             });
         expect(response.status).toBe(400);
         expect(response.body).toEqual({ success: false, message: "city must be a non-empty string" })
+    });
+
+    it("should return 400 Bad Request if checkInDate is in the past", async () => {
+        const response = await request(app)
+            .get("/available-rooms")
+            .query({
+                city: "Osaka",
+                checkInDate: daysFromToday(-1),
+                checkOutDate: daysFromToday(914),
+                guestCount: 3
+            });
+        expect(response.status).toBe(400);
+        expect(response.body.message).toBe("checkInDate cannot be in the past");
     });
 
     it("should return 400 Bad Request if checkInDate is after or equal to checkOutDate", async () => {
@@ -359,8 +418,8 @@ describe("GET /available-rooms", () => {
             .get("/available-rooms")
             .query({ 
                 city: "Osaka",
-                checkInDate: "2029-06-28",
-                checkOutDate: "2029-06-21",
+                checkInDate: daysFromToday(921),
+                checkOutDate: daysFromToday(914),
                 guestCount: 2
             });
         expect(response.status).toBe(400);
@@ -370,8 +429,8 @@ describe("GET /available-rooms", () => {
     it("should return 400 Bad Request if guestCount isn't a positive integer", async () => {
         const response = await request(app).get("/available-rooms").query({
             city: "Osaka",
-            checkInDate: "2029-06-07",
-            checkOutDate: "2029-06-21",
+            checkInDate: daysFromToday(900),
+            checkOutDate: daysFromToday(914),
             guestCount: 0
         });
         expect(response.status).toBe(400);
