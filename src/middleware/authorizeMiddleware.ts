@@ -14,3 +14,4 @@ export function authorizeRoles(...allowedRoles: Array<'admin' | 'staff' | 'guest
     next();
   };
 }
+
