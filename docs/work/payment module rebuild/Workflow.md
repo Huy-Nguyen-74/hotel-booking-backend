@@ -60,7 +60,8 @@ get('/allPayments', authenticateToken, authorizeRoles('guest', 'admin', 'staff')
 post('/payment/cancel', authenticateToken, authorizeRoles('guest', 'admin', 'staff'),cancelPayment); // Cancel payment and proceed with refund policy confirmation. Needs authentication, though anonymous guests can still access with a special token after payment creation.
 
 ## 3. Database schema and migrations
-DB Schema — payments
+
+### DB Schema — payments_v2
   Column	          Type	        Constraints
   id	             INTEGER	      PRIMARY KEY
   payment_intent	 VARCHAR	      UNIQUE, NOT NULL
@@ -100,4 +101,24 @@ DB Schema — payments
 
 ※ 金額型はINTEGERを採用。Booking.com内部の設計は未確認。
 
+### DB Schema - refunds
 
+COLUMN                TYPE              CONSTRAINTS
+
+id                    SERIAL            PRIMARYKEY
+payment_id            INTEGER           NOTNULL, FK(payments_v2(id))
+stripe_refund_id      VARCHAR           NOTNULL, UNIQUE
+refund_amount         INTEGER           NOTNULL, CHECK: > 0
+currency              VARCHAR(3)        NOTNULL
+created_by            INTEGER           FK(users(id))
+created_at            TIMESTAMPTZ       NOTNULL, DEFAULT(now)
+updated_at            TIMESTAMPTZ       NOTNULL, DEFAULT(now)
+refund_status         VARCHAR           NOTNULL, CHECK: IN ('SUCCEEDED', 'PENDING', 'FAILED', 'CANCELLED')
+
+設計・ビジネスルール
+  - 合計返金額は決済金額を超えない
+  - 行ロック・トランザクション・冪等性キーは設計・ビジネスルールの欄で実行する。
+
+追加設定：
+  - 複合外部キー：currency 単体ではなく、テーブルレベルで FOREIGN KEY (payment_id, currency) REFERENCES payments_v2(id, currency) を設定する。
+  - また、金額超過の判定には、SUCCEEDED だけでなく PENDING の返金額も含めよう。

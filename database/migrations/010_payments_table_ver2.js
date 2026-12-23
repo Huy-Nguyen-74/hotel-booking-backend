@@ -1,5 +1,5 @@
 exports.up = (pgm) => {
-    pgm.createTable('payments', {
+    pgm.createTable('payments_v2', {
         id: {type: 'serial', primaryKey: true},
         payment_intent: {type: 'varchar', unique: true, notNull: true},
         booking_id: {type: 'integer', references: 'bookings(id)', notNull: true},
@@ -22,15 +22,15 @@ exports.up = (pgm) => {
     );
 
     pgm.createTrigger(
-        'payments',
+        'payments_v2',
         'payment_before_update_trigger',
         {when: 'BEFORE', operation: 'UPDATE', level: 'ROW', function: 'update_payment_timestamp'},
     );
 };
 
 exports.down = (pgm) => {
-    pgm.dropTrigger('payments', 'payment_before_update_trigger');
+    pgm.dropTrigger('payments_v2', 'payment_before_update_trigger');
     pgm.dropFunction('update_payment_timestamp', []);
-    pgm.dropTable('payments');
+    pgm.dropTable('payments_v2');
 };
 

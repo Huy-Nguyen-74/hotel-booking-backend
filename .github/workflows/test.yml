@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - WIP
+      - feat/payment-rebuild
 
 jobs:
   test:
