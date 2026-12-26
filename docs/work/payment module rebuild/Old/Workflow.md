@@ -65,6 +65,7 @@ post('/payment/cancel', authenticateToken, authorizeRoles('guest', 'admin', 'sta
   Column	          Type	        Constraints
   id	             INTEGER	      PRIMARY KEY
   payment_intent	 VARCHAR	      UNIQUE, NOT NULL
+  idempotency_key  VARCHAR(255)   UNIQUE, NOT NULL
   booking_id	     INTEGER	      FK, NOT NULL
   payment_amount	 INTEGER	      NOT NULL, CHECK (> 0)
   currency	       VARCHAR(3)	    NOT NULL
@@ -107,7 +108,8 @@ COLUMN                TYPE              CONSTRAINTS
 
 id                    SERIAL            PRIMARYKEY
 payment_id            INTEGER           NOTNULL, FK(payments_v2(id))
-stripe_refund_id      VARCHAR           NOTNULL, UNIQUE
+stripe_refund_id      VARCHAR           UNIQUE
+idempotency_key       VARCHAR(255)      NOTNULL, UNIQUE
 refund_amount         INTEGER           NOTNULL, CHECK: > 0
 currency              VARCHAR(3)        NOTNULL
 created_by            INTEGER           FK(users(id))
@@ -118,7 +120,15 @@ refund_status         VARCHAR           NOTNULL, CHECK: IN ('SUCCEEDED', 'PENDIN
 設計・ビジネスルール
   - 合計返金額は決済金額を超えない
   - 行ロック・トランザクション・冪等性キーは設計・ビジネスルールの欄で実行する。
+  - 金額超過の判定には、まだ成功する可能性のある返金をすべて含める。
 
 追加設定：
-  - 複合外部キー：currency 単体ではなく、テーブルレベルで FOREIGN KEY (payment_id, currency) REFERENCES payments_v2(id, currency) を設定する。
-  - また、金額超過の判定には、SUCCEEDED だけでなく PENDING の返金額も含めよう。
+  - payments_v2テーブルの冪等性キーを追加する
+  - 複合外部キー：テーブルレベルで FOREIGN KEY (payment_id, currency) REFERENCES payments_v2(id, currency) を設定する。また、payments_v2側にもUNIQUE(id, currency)を設定。
+  - また、金額超過の判定には、SUCCEEDED だけでなく PENDING の返金額も含めよう。まず、payment rowをロックし、既存の返金額と今回の返金リクエストの合計額を計算し、決済額を超えない場合、ステータスをPENDINGとする行を投入。後で、Stripeとの取引のステータスと結果を基づき、DB行のステータスを更新。
+  - PENDING行を保存したら、トランザクションをコミットして（行ロックを外す）からStripeを呼び出す。
+
+
+
+
+
